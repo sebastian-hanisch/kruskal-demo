@@ -82,6 +82,21 @@ verbindet, und **verworfen**, wenn sie nur einen Kreis schließen würde. Die An
 wächst nicht von einem Punkt aus, sondern aus vielen kleinen Gruppen zusammen. Hier wird gemessen, was dieser billigste Baum bringt, was er verschweigt (Umwege!) und was Kruskal kostet.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kruskal-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Stellen Sie sich eine Handelskette vor, die Glasfaser zu mehreren Filialen verlegen will, die alle ans Netz müssen. Jede mögliche Trasse (jeder Leitungsabschnitt) hat Baukosten. Gesucht ist die Auswahl, die alle Orte verbindet und möglichst wenig kostet. Ein Netz ohne Schleifen, das alle Orte verbindet, heißt **Spannbaum**; das billigste davon **minimaler Spannbaum**.
+
+**Kruskal** sortiert alle möglichen Trassen vom billigsten zum teuersten und geht sie der Reihe nach durch. Eine Trasse wird **angenommen**, wenn sie zwei bisher getrennte Gruppen von Orten verbindet. Sie wird **verworfen**, wenn ihre beiden Enden schon verbunden sind, denn sie würde einen **Kreis** (eine Schleife) schließen. Die Frage „sind diese beiden schon verbunden?“ beantwortet ein Merkzettel namens **Union-Find**.
+
+Dieses schrittweise Vorgehen liefert hier wirklich das billigste Netz, weil die billigste Trasse, die aus einer Gruppe hinausführt, nie ein Fehler ist. Das Netz ist aber nur billig, nicht kurz: Die Wege zum Depot sind länger als nötig, und kleine Kostenänderungen können ein anderes Netz ergeben. Die Demo zeigt beides neben dem Baum der kürzesten Wege.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/kruskal-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Wurzel der Spannbaum-Reihe; Nachfolger (alle gebaut): Prim, Borůvka, Euklidischer MST, Gerichteter Spannbaum, Grad-/Hop-beschränkter und Kapazitierter MST, Steiner-Baum, "
     "Prize-Collecting Steiner-Baum, Sensitivität und dynamischer MST, zufällige Spannbäume und Kirchhoff."
@@ -283,7 +298,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Der billigste Baum ist ein gutes Netz** | Er ist billig, aber nicht kurz: die Wege zum Depot sind im Median 1.37-mal, im Maximum 3.3-mal so lang wie der kürzeste Weg; der Kürzeste-Wege-Baum kostet dafür 47 % mehr. Der MST ist eine reine Kostenantwort ohne Rücksicht auf Wegelängen. | Grad-/Hop-beschränkter und Kapazitierter MST (Nachfolger dieser Reihe) |
+| **Der billigste Baum ist ein gutes Netz** | Er ist billig, aber nicht kurz: die Wege zum Depot sind im Median 1,37-mal, im Maximum 3,32-mal so lang wie der kürzeste Weg; der Kürzeste-Wege-Baum kostet dafür 47 % mehr. Der MST ist eine reine Kostenantwort ohne Rücksicht auf Wegelängen. | Grad-/Hop-beschränkter und Kapazitierter MST (Nachfolger dieser Reihe) |
 | **Der Baum ist eindeutig** | Nur bei paarweise verschiedenen Kosten. Bei gerundeten Kosten gibt es oft mehrere gleich billige Bäume; die Tie-Reihenfolge entscheidet, welcher herauskommt. | - |
 | **Der Baum ist stabil** | Nein: ein Rauschen von ±1 % auf den Kosten ändert ihn im Median in 30 % der Läufe (mit gerundeten Kosten 80 %). Kleine Preisänderungen können ein ganz anderes Netz bedeuten. | Sensitivität und dynamischer MST (Nachfolger) |
 | **Alle Filialen müssen angeschlossen werden, nur Filialen sind Knoten** | Kruskal nimmt nur Kanten zwischen den gegebenen Knoten. Zusätzliche Verzweigungspunkte (Steiner-Punkte) können das Netz kürzen, sind aber NP-schwer. | Steiner-Baum (Nachfolger) |
@@ -295,6 +310,28 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kruskal-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein zusammenhängender Graph mit Kosten an den möglichen Trassen. Gesucht ist ein Spannbaum, also eine Auswahl von Trassen ohne Kreis, die alle Orte verbindet und deren Kosten zusammen so klein wie möglich sind.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | Graph mit den Orten $V$ (Depot und Filialen) und den möglichen Trassen $E$ |
+| $w_e$ | Kosten der Trasse $e$ |
+| $T$ | der gesuchte Spannbaum: die Menge der gebauten Trassen |
+| $\lvert V\rvert$, $\lvert T\rvert$ | Zahl der Orte bzw. der gebauten Trassen (ein Spannbaum hat $\lvert V\rvert-1$ Trassen) |
+| $(S, V\setminus S)$ | Schnitt: Aufteilung der Orte in eine Gruppe $S$ und den Rest |
+| $\text{find}(u)$ | Gruppe (Komponente), in der der Ort $u$ liegt; das beantwortet Union-Find |
+| $m$, $n$ | Zahl der möglichen Trassen bzw. der Orte |
+| $\alpha$ | inverse Ackermann-Funktion; sie wächst extrem langsam |
+| $d_T$, $d_G$ | Weglänge zum Depot im Baum bzw. kürzester Weg im Graphen der möglichen Trassen |
+| $s(v)$ | Umweg-Faktor der Filiale $v$: Weg im Baum geteilt durch den kürzesten Weg |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/kruskal-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Problem.** Gegeben ein zusammenhängender Graph $G=(V,E)$ mit Kosten $w_e$; gesucht ist ein Spannbaum $T \subseteq E$ ($|T| = |V|-1$, azyklisch, zusammenhängend) mit minimalen Kosten $\sum_{e\in T} w_e$.
