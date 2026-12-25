@@ -108,7 +108,7 @@ with st.expander("So funktioniert Kruskal", expanded=True):
 1. **Sortieren:** alle Kandidatenkanten aufsteigend nach Kosten (Gleichstände nach einer festen Regel).
 2. **Der Reihe nach entscheiden:** verbindet die Kante zwei verschiedene Komponenten (Union-Find: verschiedene Wurzeln)? Dann **annehmen** und die beiden Komponenten vereinigen. Sonst **verwerfen**.
 3. **Stopp** nach n - 1 angenommenen Kanten - die restlichen Kanten werden nie angesehen.
-4. **Warum das optimal ist:** die *Schnitt-Eigenschaft* (die billigste Kante über einen Schnitt gehört zu einem MST) rechtfertigt jede Annahme, die *Kreis-Eigenschaft* (die teuerste Kante eines Kreises gehört zu keinem MST) jede Ablehnung.
+4. **Warum das optimal ist:** die *Schnitt-Eigenschaft* (die billigste Kante über einen Schnitt gehört zu einem MST) rechtfertigt jede Annahme, die *Kreis-Eigenschaft* (zu jeder teuersten Kante eines Kreises gibt es einen MST ohne sie) jede Ablehnung.
         """
     )
 
@@ -301,7 +301,7 @@ st.markdown(
 | **Der billigste Baum ist ein gutes Netz** | Er ist billig, aber nicht kurz: die Wege zum Depot sind im Median 1,37-mal, im Maximum 3,32-mal so lang wie der kürzeste Weg; der Kürzeste-Wege-Baum kostet dafür 47 % mehr. Der MST ist eine reine Kostenantwort ohne Rücksicht auf Wegelängen. | Grad-/Hop-beschränkter und Kapazitierter MST (Nachfolger dieser Reihe) |
 | **Der Baum ist eindeutig** | Nur bei paarweise verschiedenen Kosten. Bei gerundeten Kosten gibt es oft mehrere gleich billige Bäume; die Tie-Reihenfolge entscheidet, welcher herauskommt. | - |
 | **Der Baum ist stabil** | Nein: ein Rauschen von ±1 % auf den Kosten ändert ihn im Median in 30 % der Läufe (mit gerundeten Kosten 80 %). Kleine Preisänderungen können ein ganz anderes Netz bedeuten. | Sensitivität und dynamischer MST (Nachfolger) |
-| **Alle Filialen müssen angeschlossen werden, nur Filialen sind Knoten** | Kruskal nimmt nur Kanten zwischen den gegebenen Knoten. Zusätzliche Verzweigungspunkte (Steiner-Punkte) können das Netz kürzen, sind aber NP-schwer. | Steiner-Baum (Nachfolger) |
+| **Alle Filialen müssen angeschlossen werden, nur Filialen sind Knoten** | Kruskal nimmt nur Kanten zwischen den gegebenen Knoten. Zusätzliche Verzweigungspunkte (Steiner-Punkte) können das Netz kürzen; das kürzeste Netz mit frei wählbaren Verzweigungspunkten in der Ebene zu finden, ist aber NP-schwer. | Steiner-Baum (Nachfolger) |
 | **Union-Find braucht Gegenmaßnahmen** | Ohne Kompression und Rang wird es auf der Ketten-Instanz quadratisch. Auf Zufallsinstanzen kostet der naive Wald bei 160 Filialen im Median rund 4,5x so viele Zeigerschritte wie die volle Variante; Pfadhalbierung allein holt fast alles heraus. | - |
 | **Synthetische Instanzen** | Punkte im Quadrat, euklidische Kosten mit Zufallszuschlag, kein Straßennetz, keine Kapazitäten oder Richtungen. Andere Netzstrukturen wurden nicht gemessen. | Echte Trassen (hier nicht gebaut) |
 """
@@ -340,15 +340,17 @@ with st.expander("📐 Mathematische Formulierung"):
 **Kreis-Eigenschaft.** Eine Kante, die auf einem Kreis strikt teurer ist als alle anderen Kanten dieses Kreises, gehört zu keinem MST.
 
 **Kruskal.** Sortiere $E$ nach $(w_e, \text{Tie-Rang})$; für jede Kante $\{u,v\}$: falls $\text{find}(u) \ne \text{find}(v)$, nimm sie an und vereinige. Laufzeit $O(m \log m)$ für das Sortieren
-plus $O(m\,\alpha(m,n))$ für Union-Find mit Rang und Pfadkompression (Tarjan 1975; hier als Pfadhalbierung umgesetzt), $\alpha$ = inverse Ackermann-Funktion.
+plus $O(m\,\alpha(m,n))$ für Union-Find mit Vereinigung nach Rang und Pfadhalbierung (Tarjan und van Leeuwen 1984), $\alpha$ = inverse Ackermann-Funktion.
 
-**Anzahl der MSTs.** Nach Kostenklassen gruppiert ist die Zahl aller MSTs das Produkt, über alle Klassen, der Zahl der Spannbäume im Multigraphen der Klasse-Kanten zwischen den bis dahin
-entstandenen Komponenten (Matrix-Tree-Satz: Determinante eines Kofaktors der Laplace-Matrix).
+**Anzahl der MSTs.** Nach Kostenklassen gruppiert bilden die Kanten jeder Klasse einen Multigraphen zwischen den bis dahin entstandenen Komponenten. Die Zahl aller MSTs ist das Produkt der Zahlen seiner
+Spannbäume, über alle Klassen und über alle zusammenhängenden Teile (Matrix-Tree-Satz: je Teil die Determinante der um eine Zeile und Spalte gekürzten Laplace-Matrix).
 
 **Umweg-Faktor.** $s(v) = d_T(\text{Depot}, v) / d_G(\text{Depot}, v) \ge 1$, mit $d_T$ = Weglänge im Baum, $d_G$ = kürzester Weg im Kandidatengraphen.
 
-**Literatur.** Kruskal, J. B. (1956). *On the shortest spanning subtree of a graph and the traveling salesman problem.* Proceedings of the AMS 7(1), 48-50. Tarjan, R. E. (1975).
-*Efficiency of a good but not linear set union algorithm.* Journal of the ACM 22(2), 215-225. Osipov, V., Sanders, P., & Singler, J. (2009). *The Filter-Kruskal Minimum Spanning Tree Algorithm.* ALENEX 2009.
+**Literatur.** Kruskal, J. B. (1956). *On the shortest spanning subtree of a graph and the traveling salesman problem.* Proceedings of the AMS 7(1), 48-50 (zitiert nach J. Erickson, *Algorithms*, Kapitel
+„Minimum Spanning Trees“). Tarjan, R. E. und van Leeuwen, J. (1984). *Worst-case analysis of set union algorithms.* Journal of the ACM 31(2), 245-281 (zitiert nach S. V. Jayanti und R. E. Tarjan,
+*Concurrent disjoint set union*, arXiv 2003.01203). Osipov, V., Sanders, P., & Singler, J. (2009). *The Filter-Kruskal Minimum Spanning Tree Algorithm.* ALENEX 2009.
+NP-Schwere des euklidischen Steinerbaums: Garey, Graham und Johnson (1977), zitiert nach Dhar, Hait und Kolay (2023, arXiv 2307.00254).
 
 Implementiert in `kru_algorithm.py` (Kruskal, Filter-Kruskal, Referenzen), `kru_unionfind.py`, `kru_scenario.py` (Instanzen), `kru_evaluation.py` (Kennzahlen, Sweeps, MST-Zählung).
         """

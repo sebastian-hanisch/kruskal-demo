@@ -3,7 +3,7 @@
 - `naive`:    Wurzel des ersten unter die Wurzel des zweiten hängen, keine Kompression, kein Rang. Ohne Gegenmaßnahme kann der Wald zur Kette entarten.
 - `compress`: wie `naive`, aber Pfadhalbierung beim Suchen (jeder besuchte Knoten springt auf den Großelternknoten).
 - `rank`:     Vereinigung nach Rang (die flachere Wurzel wandert unter die höhere), keine Kompression: Tiefe <= log2 n.
-- `full`:     Rang UND Pfadhalbierung (Tarjan 1975): nahezu konstante amortisierte Kosten (inverse Ackermann-Funktion).
+- `full`:     Rang UND Pfadhalbierung (Tarjan und van Leeuwen 1984): nahezu konstante amortisierte Kosten (inverse Ackermann-Funktion).
 
 Gezählt werden `finds` (Aufrufe), `find_steps` (Zeigerschritte über alle Suchen), `max_find_len` (längste einzelne Suche) und `unions`. Die Zähler gehören nicht zum Ergebnis von
 Kruskal: alle vier Stufen liefern denselben Baum, sie unterscheiden sich nur im Aufwand."""

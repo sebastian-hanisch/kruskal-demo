@@ -1,10 +1,10 @@
 """Kruskal-Algorithmus und Referenzen.
 
 Kruskal (1956): Kanten nach Kosten sortieren; jede Kante wird angenommen, wenn sie zwei verschiedene Komponenten verbindet (Schnitt-Eigenschaft: die billigste Kante über einen
-Schnitt gehört zu einem MST), und verworfen, wenn sie einen Kreis schließen würde (Kreis-Eigenschaft: die teuerste Kante eines Kreises gehört zu keinem MST). Ob zwei Knoten
+Schnitt gehört zu einem MST), und verworfen, wenn sie einen Kreis schließen würde (Kreis-Eigenschaft: zu jeder teuersten Kante eines Kreises gibt es einen MST ohne sie). Ob zwei Knoten
 schon verbunden sind, beantwortet Union-Find (`kru_unionfind.py`). Stopp, sobald n - 1 Kanten angenommen sind.
 
-Sortierung: `sort="all"` sortiert alle Kanten; `sort="filter"` ist Filter-Kruskal (Osipov, Sanders & Singler 2009): die Kanten werden quicksort-artig am Median dreier Kanten geteilt, die
+Sortierung: `sort="all"` sortiert alle Kanten; `sort="filter"` ist Filter-Kruskal (vereinfacht nach Osipov, Sanders & Singler 2009): die Kanten werden quicksort-artig am Median dreier Kanten geteilt, die
 leichte Hälfte zuerst bearbeitet, und aus der schweren Hälfte fliegen vor dem Sortieren alle Kanten, die schon innerhalb einer Komponente liegen - sie werden nie sortiert.
 
 Gleichstände: `tie` legt fest, wie Kanten gleicher Kosten geordnet werden ("lex" = nach (u, v), "reverse" = umgekehrt, oder ein ganzzahliger Seed = feste Zufallsreihenfolge). Die Kosten
